@@ -42,6 +42,13 @@
 #endif
 #include <Windows.h>
 #include <mosaic/objc/WindowsHostRuntime.h>
+#else
+namespace mosaic::objc {
+inline std::optional<ObjectiveCMethodResolution> resolveWindowsHostMethod(
+    uint64_t, uint64_t) {
+    return std::nullopt;
+}
+}  // namespace mosaic::objc
 #endif
 #include <mosaic/platform/Environment.h>
 #include <mosaic/platform/Process.h>
@@ -1110,7 +1117,11 @@ ApplicationRuntime::ApplicationRuntime(
             frame.scratch16 = frame.linkRegister;
             return core::Status::ok();
         }
+#if defined(_WIN32)
         const auto selectorText = objc::selectorName(effectiveSelector);
+#else
+        const auto selectorText = objc::selectorName(selector);
+#endif
 #if defined(_WIN32)
         const uint64_t argument0 = frame.generalPurpose[2];
         if (selectorText == "conformsToProtocol:") {
